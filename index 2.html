@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数学题库</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%88%91%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+  :root{
+    --bg:#0d1017;
+    --panel:#151a24;
+    --panel-2:#0f141d;
+    --border:#242c3d;
+    --text:#e9edf6;
+    --muted:#8b94a9;
+    --accent:#7c8cff;
+    --accent-2:#a78bfa;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(124,140,255,.16), transparent 60%),
+      radial-gradient(700px 400px at -10% 10%, rgba(167,139,250,.10), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    font-size:14px;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:rgba(124,140,255,.35)}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#2a3347;border-radius:999px;border:2px solid var(--bg)}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* 顶栏 */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:12px;
+    padding:13px 24px;
+    background:rgba(13,16,23,.82);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:.5px;white-space:nowrap}
+  .brand-mark{
+    width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#7c8cff,#a78bfa);
+    color:#fff;font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:700;
+    box-shadow:0 6px 16px rgba(124,140,255,.35);
+  }
+  .search{flex:1;max-width:440px}
+  .search input{
+    width:100%;background:var(--panel-2);border:1px solid var(--border);
+    border-radius:10px;color:var(--text);padding:9px 13px;font-size:14px;outline:none;
+    font-family:inherit;transition:border-color .15s, box-shadow .15s;
+  }
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,140,255,.16)}
+  .search input::placeholder{color:#5d667d}
+  .actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .pub-tag{
+    font-size:12px;color:var(--muted);border:1px solid var(--border);
+    padding:5px 11px;border-radius:999px;white-space:nowrap;
+  }
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:9px 15px;border-radius:10px;font-size:14px;font-family:inherit;
+    cursor:pointer;border:1px solid transparent;white-space:nowrap;transition:.15s;
+    text-decoration:none;
+  }
+  .btn.primary{
+    background:linear-gradient(135deg,#7c8cff,#a78bfa);color:#fff;font-weight:600;
+    box-shadow:0 6px 18px rgba(124,140,255,.3);
+  }
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.primary:disabled{opacity:.6;cursor:default}
+  .btn.ghost{background:transparent;border-color:var(--border);color:#c3cadb}
+  .btn.ghost:hover{border-color:#4a5578;color:#fff;background:rgba(255,255,255,.03)}
+  .btn.ghost:disabled{opacity:.5;cursor:default}
+  .btn.sm{padding:6px 12px;font-size:13px}
+  .icon-btn{
+    background:transparent;border:none;color:var(--muted);font-size:16px;cursor:pointer;
+    padding:6px 8px;border-radius:8px;line-height:1;
+  }
+  .icon-btn:hover{background:rgba(255,255,255,.06);color:#fff}
+
+  .input{
+    width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;
+    color:var(--text);padding:10px 12px;font-size:14px;font-family:inherit;outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,140,255,.16)}
+  .input::placeholder{color:#5d667d}
+  textarea.input{resize:vertical;min-height:100px;line-height:1.7}
+  .input.sm{padding:7px 10px;font-size:13px;flex:1;max-width:230px}
+
+  /* 布局 */
+  .layout{display:flex;align-items:flex-start;gap:24px;max-width:1460px;margin:0 auto;padding:24px}
+  .sidebar{
+    width:246px;flex:none;position:sticky;top:86px;
+    background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px;
+  }
+  .side-head{padding:2px 8px 8px;font-size:12px;letter-spacing:2px;color:var(--muted)}
+  .side-item{
+    width:100%;display:flex;align-items:center;gap:8px;
+    padding:9px 10px;margin-bottom:2px;border-radius:10px;
+    background:transparent;border:1px solid transparent;
+    color:var(--muted);font-size:14px;font-family:inherit;text-align:left;cursor:pointer;
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .side-item:hover{background:rgba(255,255,255,.04);color:#dfe5f1}
+  .side-item.active{background:rgba(124,140,255,.14);border-color:rgba(124,140,255,.35);color:#fff}
+  .side-item .dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+  .side-item .count{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .side-item.active .count{color:#b9c4ff}
+  .side-sep{height:1px;background:var(--border);margin:8px 4px}
+  .side-tip{font-size:11px;color:#67718a;line-height:1.7;padding:8px 8px 2px}
+  .side-tip a{color:#9db1ff;text-decoration:none}
+
+  .main{flex:1;min-width:0}
+  .toolbar{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .toolbar h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.3px}
+  .toolbar .count{font-size:13px;color:var(--muted)}
+
+  /* 卡片 */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:18px}
+  .card{
+    background:var(--panel);border:1px solid var(--border);border-radius:16px;overflow:hidden;
+    cursor:pointer;transition:transform .16s ease, border-color .16s, box-shadow .16s;
+  }
+  .card:hover{transform:translateY(-3px);border-color:rgba(124,140,255,.5);box-shadow:0 14px 34px rgba(0,0,0,.38)}
+  .thumb{
+    position:relative;aspect-ratio:4/3;overflow:hidden;
+    background:
+      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+      #0b0e15;
+    background-size:22px 22px;
+  }
+  .thumb-ph{
+    position:absolute;inset:0;display:grid;place-items:center;
+    font-family:Georgia,"Times New Roman",serif;font-size:54px;color:rgba(124,140,255,.22);font-style:italic;
+  }
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+  .thumb img.loaded{opacity:1}
+  .badge{
+    position:absolute;right:8px;bottom:8px;z-index:2;
+    background:rgba(8,10,16,.78);backdrop-filter:blur(6px);
+    color:#b9c4ff;font-size:11px;padding:3px 9px;border-radius:999px;
+    border:1px solid rgba(124,140,255,.35);
+  }
+  .card-body{padding:12px 14px 14px}
+  .card-title{
+    font-size:15px;font-weight:600;line-height:1.45;word-break:break-word;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .card-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .card-chips:empty{display:none}
+  .card-date{font-size:12px;color:var(--muted);margin-top:9px}
+
+  .chip{
+    font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid transparent;
+    line-height:1.5;white-space:nowrap;
+  }
+  .detail-meta .chip{font-size:12px;padding:3px 10px}
+
+  .empty{text-align:center;color:var(--muted);padding:70px 20px;font-size:15px;line-height:1.7}
+  .empty-icon{font-size:40px;margin-bottom:10px}
+  .empty-sub{font-size:13px;opacity:.85;margin-top:8px;max-width:540px;margin-left:auto;margin-right:auto}
+  .empty .btn{margin-top:18px}
+
+  /* 弹层 */
+  .overlay{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(5,7,11,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    display:flex;align-items:flex-start;justify-content:center;
+    padding:48px 16px;overflow-y:auto;
+  }
+  .modal{
+    width:100%;max-width:840px;
+    background:#151a24;border:1px solid var(--border);border-radius:18px;
+    box-shadow:0 30px 80px rgba(0,0,0,.6);
+    animation:pop .16s ease;
+  }
+  .modal.modal-narrow{max-width:640px}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 22px;border-bottom:1px solid var(--border);
+  }
+  .modal-head-title{font-size:16px;font-weight:700;letter-spacing:.4px}
+  .modal-body{padding:20px 22px}
+  .modal-foot{
+    display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;
+    padding:15px 22px;border-top:1px solid var(--border);
+  }
+  .modal-foot .spacer{flex:1}
+  .modal-tip{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.7}
+  .steps{margin:0 0 4px;padding-left:20px;font-size:13px;color:var(--muted);line-height:1.95}
+  .steps b{color:#dfe5f1}
+
+  /* 表单组件 */
+  .field-label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:18px 0 8px}
+  .modal-body > .field-label:first-child{margin-top:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips-hint{font-size:13px;color:var(--muted);opacity:.85;line-height:1.6}
+  .chip-toggle{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+    border:1px solid var(--border);background:var(--panel-2);color:var(--muted);
+    font-size:13px;font-family:inherit;cursor:pointer;transition:.15s;
+  }
+  .chip-toggle:hover{border-color:#3a4360;color:var(--text)}
+  .chip-toggle.on{font-weight:600}
+  .chip-toggle .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .quick-add{display:flex;gap:8px;margin-top:10px}
+
+  .dropzone{
+    border:1.5px dashed #323b52;border-radius:12px;padding:20px 16px;
+    text-align:center;color:var(--muted);font-size:13px;cursor:pointer;
+    background:rgba(255,255,255,.015);transition:.15s;outline:none;
+  }
+  .dropzone:hover,.dropzone:focus-visible,.dropzone.drag{
+    border-color:var(--accent);color:#c7d2ff;background:rgba(124,140,255,.06);
+  }
+  .dz-icon{font-size:22px;margin-bottom:6px}
+  .dz-hint{font-size:11px;opacity:.7;margin-top:4px}
+
+  .previews{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .previews:empty{display:none}
+  .preview{
+    position:relative;width:92px;height:92px;border-radius:10px;overflow:hidden;
+    border:1px solid var(--border);background:#0b0e14;
+  }
+  .preview img{width:100%;height:100%;object-fit:cover;display:block}
+  .preview .rm{
+    position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;
+    border:none;background:rgba(0,0,0,.72);color:#fff;font-size:11px;line-height:1;
+    cursor:pointer;padding:0;display:grid;place-items:center;
+  }
+  .preview .rm:hover{background:#ef4444}
+
+  .upload-status{min-height:20px;font-size:13px;color:var(--muted);margin-top:12px;line-height:1.6}
+  .upload-status.err{color:#f87171}
+
+  /* 详情 */
+  .detail-title{margin:0 0 10px;font-size:22px;line-height:1.4;word-break:break-word}
+  .detail-meta{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+    font-size:13px;color:var(--muted);margin-bottom:6px;
+  }
+  .detail-meta .dot-sep{opacity:.5}
+  .section-title{
+    display:flex;align-items:center;gap:10px;
+    font-size:13px;font-weight:700;color:#c7d2ff;letter-spacing:1px;margin:24px 0 12px;
+  }
+  .section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg, rgba(124,140,255,.45), transparent)}
+  .no-solution{
+    color:var(--muted);font-size:14px;text-align:center;padding:18px;
+    background:rgba(255,255,255,.03);border:1px dashed var(--border);border-radius:12px;
+  }
+  .sol-box{
+    background:rgba(124,140,255,.055);border:1px solid rgba(124,140,255,.16);
+    border-radius:12px;padding:14px 16px;
+  }
+
+  /* Markdown 内容 */
+  .md{font-size:15px;line-height:1.8;color:#dfe5f1;word-break:break-word}
+  .md > :first-child{margin-top:0}
+  .md > :last-child{margin-bottom:0}
+  .md p{margin:0 0 10px}
+  .md img{
+    max-width:100%;display:block;border-radius:12px;border:1px solid var(--border);
+    background:#0b0e14;margin:10px 0;cursor:zoom-in;
+  }
+  .md a{color:#9db1ff;text-decoration:none;border-bottom:1px dashed rgba(157,177,255,.4)}
+  .md h1,.md h2,.md h3{font-size:16px;margin:16px 0 8px;color:#fff}
+  .md ul,.md ol{margin:8px 0;padding-left:22px}
+  .md li{margin:4px 0}
+  .md code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px;font-size:.9em;
+  }
+  .md pre{background:#0f141d;border:1px solid var(--border);border-radius:10px;padding:12px;overflow-x:auto}
+  .md pre code{background:none;padding:0}
+  .md blockquote{
+    margin:10px 0;padding:6px 14px;border-left:3px solid rgba(124,140,255,.5);
+    color:#b9c2d6;background:rgba(124,140,255,.05);border-radius:0 8px 8px 0;
+  }
+  .md hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+  .md .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}
+  .md .katex{font-size:1.06em}
+  .math-raw{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:#cdbcff;background:rgba(124,140,255,.1);padding:1px 5px;border-radius:6px;font-size:.92em;
+  }
+  div.math-raw{display:block;padding:10px;text-align:center;margin:8px 0;overflow-x:auto}
+  .img-fail{
+    display:block;font-size:13px;color:var(--muted);padding:12px;
+    border:1px dashed var(--border);border-radius:10px;text-align:center;margin:10px 0;
+    text-decoration:none;
+  }
+
+  #lightbox{
+    z-index:120;align-items:center;padding:24px;cursor:zoom-out;
+    background:rgba(3,5,8,.94);
+  }
+  #lightbox img{
+    max-width:100%;max-height:100%;border-radius:8px;display:block;
+    box-shadow:0 20px 60px rgba(0,0,0,.7);
+  }
+
+  #toast{
+    position:fixed;left:50%;bottom:28px;z-index:200;
+    transform:translateX(-50%) translateY(16px);
+    background:#1e2536;border:1px solid #3a4563;color:#e9edf6;
+    padding:10px 18px;border-radius:999px;font-size:13px;
+    opacity:0;pointer-events:none;transition:opacity .22s, transform .22s;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width: 900px){
+    .topbar{flex-wrap:wrap;padding:12px 16px;row-gap:10px}
+    .search{order:5;flex-basis:100%;max-width:none}
+    .actions{margin-left:auto}
+    .layout{flex-direction:column;padding:16px;gap:16px}
+    .sidebar{
+      position:static;width:100%;display:flex;align-items:center;gap:8px;
+      overflow-x:auto;padding:10px;
+    }
+    .sidebar .side-head,.sidebar .side-sep,.sidebar .side-tip{display:none}
+    .side-item{flex:none;width:auto;white-space:nowrap;margin-bottom:0;padding:7px 12px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  }
+  @media (max-width: 600px){
+    .overlay{padding:14px 10px}
+    .modal-head,.modal-body,.modal-foot{padding-left:16px;padding-right:16px}
+    .modal-foot .spacer{display:none}
+    .pub-tag{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">∑</span><span>数学题库</span></div>
+  <div class="search">
+    <input id="search" type="search" placeholder="搜索题目或解答内容…" autocomplete="off">
+  </div>
+  <div class="actions">
+    <span class="pub-tag">公开题库</span>
+    <button type="button" class="btn ghost" id="btnRefresh">刷新</button>
+    <button type="button" class="icon-btn" id="btnSettings" title="上传设置">⚙</button>
+    <button type="button" class="btn primary" id="btnUpload" hidden>＋ 上传题目</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <div class="toolbar" id="toolbar"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden></div>
+    <div class="empty" id="loadError" hidden>
+      <div class="empty-icon" id="errIcon">📡</div>
+      <div style="font-weight:600;color:#dfe5f1" id="errTitle">正在加载…</div>
+      <div class="empty-sub" id="errDesc"></div>
+      <form id="repoForm" style="margin-top:18px" hidden>
+        <input id="repoInput" class="input" placeholder="用户名/仓库名，例如 zhangsan/math" style="max-width:320px;margin:0 auto">
+        <button type="submit" class="btn primary" style="margin-top:10px">前往查看</button>
+      </form>
+    </div>
+  </main>
+</div>
+
+<!-- ============ 上传题目 ============ -->
+<div class="overlay" id="uploadModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-head-title">上传题目</div>
+      <button type="button" class="icon-btn" data-close title="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label" for="uTitle">题目标题</label>
+      <input id="uTitle" class="input" placeholder="例如：2024 IMO 第 3 题" maxlength="80">
+
+      <div class="field-label">类别（可多选）</div>
+      <div class="chips" id="uCats"></div>
+      <div class="quick-add">
+        <input id="uNewCat" class="input sm" placeholder="新建类别，例如：函数方程" maxlength="20">
+        <button type="button" class="btn ghost sm" id="uAddCat">＋ 添加</button>
+      </div>
+
+      <div class="field-label">题目图片 <span style="font-weight:400;opacity:.75">（必填，可多张）</span></div>
+      <div class="dropzone" id="uDropProblem" tabindex="0" role="button">
+        <div class="dz-icon">🖼</div>
+        <div>点击选择题目图片</div>
+        <div class="dz-hint">图片会在本机自动压缩，再上传，速度更快</div>
+      </div>
+      <input type="file" id="uFileProblem" accept="image/*" multiple hidden>
+      <div class="previews" id="uPrevProblem"></div>
+
+      <div class="field-label">解答图片 <span style="font-weight:400;opacity:.75">（可选，可多张）</span></div>
+      <div class="dropzone" id="uDropSolution" tabindex="0" role="button">
+        <div class="dz-icon">📝</div>
+        <div>点击选择解答图片</div>
+        <div class="dz-hint">可留空，之后还能补</div>
+      </div>
+      <input type="file" id="uFileSolution" accept="image/*" multiple hidden>
+      <div class="previews" id="uPrevSolution"></div>
+
+      <label class="field-label" for="uSolText">解答文字 <span style="font-weight:400;opacity:.75">（可选，支持 $LaTeX$）</span></label>
+      <textarea id="uSolText" class="input" rows="4" placeholder="例如：由单调有界定理，极限存在，且 $L = \frac{1+\sqrt{5}}{2}$。"></textarea>
+
+      <div class="upload-status" id="uStatus"></div>
+    </div>
+    <div class="modal-foot">
+      <a class="btn ghost" id="uGhLink" href="#" target="_blank" rel="noopener">在 GitHub 上手动创建</a>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" data-close>取消</button>
+      <button type="button" class="btn primary" id="btnSubmitUpload">发布</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 上传设置（Token） ============ -->
+<div class="overlay" id="settingsModal" hidden>
+  <div class="modal modal-narrow">
+    <div class="modal-head">
+      <div class="modal-head-title">上传设置（只需自己设备配置一次）</div>
+      <button type="button" class="icon-btn" data-close title="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-tip">在网页里上传题目需要一串 GitHub Token（相当于钥匙）。它只保存在这台设备的浏览器里，不会写进网页代码，别人看不到、也用不了。</p>
+      <div class="field-label">怎么拿到 Token（在浏览器里打开 github.com 操作）</div>
+      <ol class="steps">
+        <li>右上角头像 → <b>Settings</b> → 滑到最下面 <b>Developer settings</b></li>
+        <li><b>Personal access tokens</b> → <b>Tokens (classic)</b> → <b>Generate new token (classic)</b></li>
+        <li>Note 随便填；勾选 <b>repo</b>；点底部 Generate token</li>
+        <li>复制以 <b>ghp_</b> 开头的那一串，粘贴到下面</li>
+      </ol>
+      <label class="field-label" for="tokenInput">Token</label>
+      <input id="tokenInput" class="input" placeholder="ghp_..." autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="upload-status" id="sStatus"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn ghost" id="btnClearToken">清除 Token</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" data-close>取消</button>
+      <button type="button" class="btn primary" id="btnSaveToken">保存并验证</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 题目详情 ============ -->
+<div class="overlay" id="detailModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-head-title">题目详情</div>
+      <button type="button" class="icon-btn" data-close title="关闭">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-foot">
+      <a class="btn ghost" id="btnGhLink" href="#" target="_blank" rel="noopener">在 GitHub 查看 / 编辑</a>
+      <span class="spacer"></span>
+      <button type="button" class="btn primary" data-close>关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 图片放大 -->
+<div id="lightbox" class="overlay" hidden>
+  <img id="lightboxImg" alt="">
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const $  = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+
+  const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const hexA = (hex, a) => hex + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, '0');
+  const fmtDate = ts => {
+    if (!ts) return '';
+    const d = new Date(ts);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  const state = {
+    repo: null,
+    token: '',
+    categories: [],
+    problems: [],
+    filter: 'all',
+    search: '',
+    detailId: null,
+    stale: false
+  };
+
+  try { state.token = localStorage.getItem('mathbank-gh-token') || ''; } catch (e) {}
+
+  /* ---------- 提示条 ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  /* ---------- 仓库识别 ---------- */
+  function detectRepo() {
+    try {
+      const q = new URLSearchParams(location.search).get('repo');
+      if (q && /^[\w.-]+\/[\w.-]+$/.test(q)) return q;
+    } catch (e) {}
+    const host = location.hostname || '';
+    if (host.endsWith('.github.io')) {
+      const owner = host.slice(0, -'.github.io'.length);
+      const seg = location.pathname.split('/').filter(Boolean)[0];
+      const repo = seg || (owner + '.github.io');
+      return owner + '/' + repo;
+    }
+    return null;
+  }
+
+  function pagesBase() {
+    if (!state.repo) return '';
+    const parts = state.repo.split('/');
+    const owner = parts[0].toLowerCase();
+    const repo = parts[1];
+    if (repo.toLowerCase() === owner + '.github.io') return 'https://' + owner + '.github.io/';
+    return 'https://' + owner + '.github.io/' + repo + '/';
+  }
+
+  /* ---------- 弹层 ---------- */
+  function syncBodyLock() {
+    const anyOpen = $$('.overlay').some(o => !o.hidden);
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
+  }
+  function openOverlay(id) {
+    document.getElementById(id).hidden = false;
+    syncBodyLock();
+  }
+  function clearHash() {
+    if (location.hash.startsWith('#p=')) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  }
+  function closeModal(el) {
+    if (!el) return;
+    if (el.id === 'detailModal') { state.detailId = null; clearHash(); }
+    if (el.id === 'uploadModal') {
+      resetUpload();
+      const b = $('#btnSubmitUpload');
+      if (b) { b.disabled = false; b.textContent = '发布'; }
+      const s = $('#uStatus');
+      if (s) s.textContent = '';
+    }
+    el.hidden = true;
+    syncBodyLock();
+  }
+
+  /* ---------- Markdown + LaTeX ---------- */
+  function renderMath(expr, display) {
+    if (window.katex) {
+      try {
+        return window.katex.renderToString(expr, { displayMode: display, throwOnError: false, strict: 'ignore' });
+      } catch (e) {}
+    }
+    return display
+      ? '<div class="math-raw">' + escapeHtml(expr) + '</div>'
+      : '<span class="math-raw">' + escapeHtml(expr) + '</span>';
+  }
+
+  function simpleMd(t) {
+    let h = escapeHtml(t);
+    h = h.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, '<img src="$2" alt="$1">');
+    h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    h = h.replace(/`([^`]+)`/g, '<code>$1</code>');
+    h = h.replace(/\n/g, '<br>');
+    return h;
+  }
+
+  function mdToHtml(text) {
+    if (!text || !text.trim()) return '';
+    const maths = [];
+    let t = text;
+    t = t.replace(/\$\$([\s\S]+?)\$\$/g, (m0, inner) => {
+      maths.push({ expr: inner.trim(), display: true });
+      return '@@MATH' + (maths.length - 1) + '@@';
+    });
+    t = t.replace(/\\\[([\s\S]+?)\\\]/g, (m0, inner) => {
+      maths.push({ expr: inner.trim(), display: true });
+      return '@@MATH' + (maths.length - 1) + '@@';
+    });
+    t = t.replace(/\\\(([\s\S]+?)\\\)/g, (m0, inner) => {
+      maths.push({ expr: inner.trim(), display: false });
+      return '@@MATH' + (maths.length - 1) + '@@';
+    });
+    t = t.replace(/\$([^$\n]+?)\$/g, (m0, inner) => {
+      maths.push({ expr: inner.trim(), display: false });
+      return '@@MATH' + (maths.length - 1) + '@@';
+    });
+
+    let html;
+    if (window.marked) {
+      try { html = window.marked.parse(t, { breaks: true, gfm: true }); }
+      catch (e) { html = simpleMd(t); }
+    } else {
+      html = simpleMd(t);
+    }
+
+    html = html.replace(/<p>\s*@@MATH(\d+)@@\s*<\/p>/g, (m0, i) => {
+      const x = maths[Number(i)];
+      return (x && x.display) ? renderMath(x.expr, true) : m0;
+    });
+    html = html.replace(/@@MATH(\d+)@@/g, (m0, i) => {
+      const x = maths[Number(i)];
+      return x ? renderMath(x.expr, x.display) : '';
+    });
+    return html;
+  }
+
+  function firstImageUrl(md) {
+    if (!md) return null;
+    let m = md.match(/!\[[^\]]*\]\(\s*(https?:\/\/[^)\s]+)\s*\)/);
+    if (m) return m[1];
+    m = md.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
+    return m ? m[1] : null;
+  }
+
+  function splitBody(body) {
+    const text = String(body || '')
+      .replace(/\r\n/g, '\n')
+      .replace(/<!--[\s\S]*?-->/g, '');
+    const re = /^(?:\s*#{1,4}\s*(?:解答|答案|solution)\s*[:：]?\s*|\s*-{2,}\s*(?:解答|答案)\s*-{2,}\s*|\s*(?:-{3,}|={3,})\s*)$/gim;
+    const m = re.exec(text);
+    if (!m) return { problem: text, solution: '' };
+    return {
+      problem: text.slice(0, m.index),
+      solution: text.slice(m.index + m[0].length)
+    };
+  }
+
+  /* ---------- 数据转换 ---------- */
+  function applyIssues(issues) {
+    state.problems = issues
+      .filter(it => it && !it.pull_request)
+      .map(it => {
+        const body = it.body || '';
+        const parts = splitBody(body);
+        const labels = (it.labels || []).filter(l => l && l.name);
+        return {
+          id: it.number,
+          title: it.title || '未命名题目',
+          problemMd: parts.problem.trim(),
+          solutionMd: parts.solution.trim(),
+          labels,
+          labelNames: labels.map(l => l.name),
+          createdAt: Date.parse(it.created_at) || 0,
+          updatedAt: Date.parse(it.updated_at) || 0,
+          url: it.html_url || '#'
+        };
+      });
+    state.problems.sort((a, b) => b.createdAt - a.createdAt);
+
+    const map = new Map();
+    for (const p of state.problems) {
+      for (const l of p.labels) {
+        if (!map.has(l.name)) {
+          map.set(l.name, { id: l.name, name: l.name, color: '#' + (l.color || '8b5cf6') });
+        }
+      }
+    }
+    state.categories = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hans-CN'));
+
+    if (state.filter !== 'all' && state.filter !== 'uncat'
+        && !state.categories.some(c => c.id === state.filter)) {
+      state.filter = 'all';
+    }
+  }
+
+  /* ---------- 渲染：侧栏 ---------- */
+  function renderSidebar() {
+    const counts = new Map();
+    let uncat = 0;
+    for (const p of state.problems) {
+      if (!p.labelNames.length) uncat++;
+      for (const n of p.labelNames) counts.set(n, (counts.get(n) || 0) + 1);
+    }
+    const btn = (key, label, color, count) => `
+      <button type="button" class="side-item ${state.filter === key ? 'active' : ''}" data-filter="${escapeHtml(key)}">
+        ${color ? `<span class="dot" style="background:${color}"></span>` : ''}
+        <span>${label}</span>
+        <span class="count">${count}</span>
+      </button>`;
+
+    let html = `<div class="side-head">类别</div>`;
+    html += btn('all', '全部', null, state.problems.length);
+    html += btn('uncat', '未分类', null, uncat);
+    if (state.categories.length) {
+      html += `<div class="side-sep"></div>`;
+      for (const c of state.categories) html += btn(c.id, escapeHtml(c.name), c.color, counts.get(c.id) || 0);
+    }
+    if (state.repo) {
+      const parts = state.repo.split('/');
+      html += `<div class="side-sep"></div>
+        <div class="side-tip">类别就是 GitHub 仓库的 Labels，<a href="https://github.com/${escapeHtml(parts[0])}/${escapeHtml(parts[1])}/labels" target="_blank" rel="noopener">去改名 / 换颜色</a></div>`;
+    }
+    $('#sidebar').innerHTML = html;
+  }
+
+  /* ---------- 渲染：列表 ---------- */
+  const chipHtml = cat =>
+    `<span class="chip" style="color:${cat.color};background:${hexA(cat.color, 0.16)};border-color:${hexA(cat.color, 0.4)}">${escapeHtml(cat.name)}</span>`;
+
+  function getVisible() {
+    const q = state.search.trim().toLowerCase();
+    return state.problems.filter(p => {
+      if (state.filter === 'uncat') {
+        if (p.labelNames.length) return false;
+      } else if (state.filter !== 'all') {
+        if (!p.labelNames.includes(state.filter)) return false;
+      }
+      if (q) {
+        const hay = ((p.title || '') + ' ' + (p.problemMd || '') + ' ' + (p.solutionMd || '')).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderMain() {
+    const cm = new Map(state.categories.map(c => [c.id, c]));
+    const visible = getVisible();
+
+    let filterName = '全部题目';
+    if (state.filter === 'uncat') filterName = '未分类';
+    else if (state.filter !== 'all') filterName = cm.get(state.filter)?.name || '未知类别';
+    if (state.search.trim()) filterName += ' · 搜索“' + state.search.trim() + '”';
+
+    let meta = '共 ' + visible.length + ' 道题';
+    const latest = state.problems.reduce((m, p) => Math.max(m, p.updatedAt || 0), 0);
+    if (latest) meta += ' · 最近更新 ' + fmtDate(latest);
+    if (state.stale) meta += ' ·（网络受限，显示的是上次缓存）';
+    $('#toolbar').innerHTML = `<h1>${escapeHtml(filterName)}</h1><span class="count">${escapeHtml(meta)}</span>`;
+
+    const grid = $('#grid');
+    const empty = $('#empty');
+    grid.innerHTML = '';
+
+    if (!visible.length) {
+      empty.hidden = false;
+      if (state.problems.length) {
+        empty.innerHTML = '没有符合条件的题目，试试切换类别或清空搜索。';
+      } else if (state.token) {
+        empty.innerHTML = `
+          <div class="empty-icon">📚</div>
+          <div>题库里还没有题目</div>
+          <div class="empty-sub">点下面的按钮，在网页里直接上传题目图片和解答，几秒钟就发布好了。</div>
+          <button type="button" class="btn primary" id="emptyUploadBtn">＋ 上传第一道题</button>`;
+        const eb = $('#emptyUploadBtn');
+        if (eb) eb.addEventListener('click', openUploadModal);
+      } else {
+        empty.innerHTML = `
+          <div class="empty-icon">📚</div>
+          <div>题库里还没有题目</div>
+          <div class="empty-sub">点右上角 ⚙ 填入上传 Token，就能在这个网页里直接上传题目；<br>也可以在 GitHub 仓库的 Issues 里新建一条。</div>`;
+      }
+      return;
+    }
+    empty.hidden = true;
+
+    const frag = document.createDocumentFragment();
+    for (const p of visible) {
+      const cats = p.labelNames.map(n => cm.get(n)).filter(Boolean);
+      const hasSol = !!p.solutionMd;
+
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.dataset.id = p.id;
+      card.innerHTML = `
+        <div class="thumb">
+          <div class="thumb-ph">∑</div>
+          <img alt="">
+          ${hasSol ? '<span class="badge">含解答</span>' : ''}
+        </div>
+        <div class="card-body">
+          <div class="card-title">${escapeHtml(p.title)}</div>
+          <div class="card-chips">${cats.map(chipHtml).join('')}</div>
+          <div class="card-date">${fmtDate(p.createdAt)}</div>
+        </div>`;
+      frag.appendChild(card);
+
+      const url = firstImageUrl(p.problemMd) || firstImageUrl(p.solutionMd);
+      if (url) {
+        const img = card.querySelector('.thumb img');
+        img.onload = () => {
+          img.classList.add('loaded');
+          const ph = card.querySelector('.thumb-ph');
+          if (ph) ph.style.display = 'none';
+        };
+        img.onerror = () => img.remove();
+        img.src = url;
+      }
+    }
+    grid.appendChild(frag);
+  }
+
+  function renderAll() {
+    renderSidebar();
+    renderMain();
+  }
+
+  /* ---------- 图片放大 ---------- */
+  function openLightbox(url) {
+    $('#lightboxImg').src = url;
+    $('#lightbox').hidden = false;
+    syncBodyLock();
+  }
+
+  function bindContent(container, issueUrl) {
+    $$('img', container).forEach(img => {
+      img.addEventListener('click', () => openLightbox(img.src));
+      img.addEventListener('error', () => {
+        const a = document.createElement('a');
+        a.className = 'img-fail';
+        a.href = issueUrl;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = '图片未能加载，点此去 GitHub 查看';
+        img.replaceWith(a);
+      });
+    });
+    $$('a', container).forEach(a => {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    });
+  }
+
+  /* ---------- 详情 ---------- */
+  function openDetail(id, fromHash) {
+    const p = state.problems.find(x => String(x.id) === String(id));
+    if (!p) return;
+    state.detailId = p.id;
+
+    if (!fromHash) {
+      try { history.replaceState(null, '', '#p=' + p.id); } catch (e) {}
+    }
+
+    const cm = new Map(state.categories.map(c => [c.id, c]));
+    const cats = p.labelNames.map(n => cm.get(n)).filter(Boolean);
+
+    $('#detailBody').innerHTML = `
+      <h2 class="detail-title">${escapeHtml(p.title)}</h2>
+      <div class="detail-meta">
+        ${cats.map(chipHtml).join('')}
+        ${cats.length ? '<span class="dot-sep">·</span>' : ''}
+        <span>收录于 ${fmtDate(p.createdAt)}</span>
+      </div>
+      <div class="section-title">题目</div>
+      <div class="md" id="dProblem"></div>
+      <div class="section-title">解答</div>
+      ${p.solutionMd
+        ? '<div class="sol-box"><div class="md" id="dSol"></div></div>'
+        : '<div class="no-solution">这道题还没有附上解答。</div>'}
+    `;
+
+    const dp = $('#dProblem');
+    dp.innerHTML = mdToHtml(p.problemMd) || '<p style="color:#8b94a9">（没有文字内容）</p>';
+    bindContent(dp, p.url);
+
+    const ds = $('#dSol');
+    if (ds) {
+      ds.innerHTML = mdToHtml(p.solutionMd);
+      bindContent(ds, p.url);
+    }
+
+    $('#btnGhLink').href = p.url;
+    openOverlay('detailModal');
+  }
+
+  /* =====================================================
+     GitHub API（写入用，需要 Token）
+     ===================================================== */
+  async function ghApiWith(token, path, opts) {
+    opts = opts || {};
+    const headers = Object.assign({
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + token
+    }, opts.headers || {});
+    const res = await fetch('https://api.github.com' + path, {
+      method: opts.method || 'GET',
+      headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) {
+      const msg = (data && data.message) ? data.message : ('HTTP ' + res.status);
+      const err = new Error(msg);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+  function ghApi(path, opts) {
+    return ghApiWith(state.token, path, opts);
+  }
+
+  async function ensureLabel(name) {
+    try {
+      await ghApi('/repos/' + state.repo + '/labels', {
+        method: 'POST',
+        body: { name, color: '8b5cf6' }
+      });
+    } catch (e) {
+      if (e.status !== 422) throw e; // 422 = 已经存在，没问题
+    }
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => {
+        const s = String(fr.result);
+        res(s.slice(s.indexOf(',') + 1));
+      };
+      fr.onerror = () => rej(fr.error);
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  async function uploadImageBlob(blob) {
+    const path = 'uploads/' + uid() + '.jpg';
+    const b64 = await blobToBase64(blob);
+    await ghApi('/repos/' + state.repo + '/contents/' + path, {
+      method: 'PUT',
+      body: { message: '上传图片：' + path, content: b64 }
+    });
+    return pagesBase() + path;
+  }
+
+  /* ---------- 图片压缩 ---------- */
+  function readFileAsDataURL(file) {
+    return new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result);
+      fr.onerror = () => rej(fr.error);
+      fr.readAsDataURL(file);
+    });
+  }
+  function loadImage(src) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = () => rej(new Error('图片解码失败'));
+      img.src = src;
+    });
+  }
+  function canvasToBlob(canvas, type, q) {
+    return new Promise(res => canvas.toBlob(b => res(b), type, q));
+  }
+
+  async function compressImage(file) {
+    const target = 750 * 1024; // 约 750KB 以内，保证上传快且不超 GitHub 接口限制
+    let dataUrl;
+    try { dataUrl = await readFileAsDataURL(file); }
+    catch (e) { throw new Error('读取图片失败'); }
+
+    let img;
+    try { img = await loadImage(dataUrl); }
+    catch (e) {
+      // 浏览器解不了的格式：如果文件本身不大就直接原样上传
+      if (file.size <= target) return file;
+      throw new Error('这张图片格式无法处理（' + (file.name || '') + '），请换一张或截图后再试');
+    }
+
+    let best = null;
+    let dim = 1800;
+    while (dim >= 700) {
+      const scale = Math.min(1, dim / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+
+      for (const q of [0.85, 0.72, 0.6, 0.5]) {
+        const blob = await canvasToBlob(canvas, 'image/jpeg', q);
+        if (!blob) continue;
+        if (!best || blob.size < best.size) best = blob;
+        if (blob.size <= target) return blob;
+      }
+      dim = Math.round(dim * 0.75);
+    }
+    if (best && best.size <= 950 * 1024) return best;
+    throw new Error('图片压缩后仍然太大，请裁剪后再试');
+  }
+
+  /* =====================================================
+     上传题目（草稿 + 弹窗）
+     ===================================================== */
+  const up = { problem: [], solution: [], selected: [], newCats: [], busy: false };
+
+  function resetUpload() {
+    for (const it of [...up.problem, ...up.solution]) {
+      if (it.url) URL.revokeObjectURL(it.url);
+    }
+    up.problem = [];
+    up.solution = [];
+    up.selected = [];
+    up.newCats = [];
+    up.busy = false;
+  }
+
+  function setUploadStatus(text, isErr) {
+    const el = $('#uStatus');
+    el.textContent = text || '';
+    el.classList.toggle('err', !!isErr);
+  }
+
+  function renderUploadCats() {
+    const wrap = $('#uCats');
+    const existing = state.categories.map(c => c.name);
+    const all = existing.concat(up.newCats.filter(n => !existing.includes(n)));
+    if (!all.length) {
+      wrap.innerHTML = '<span class="chips-hint">还没有类别，在下面输入名字新建一个吧。</span>';
+      return;
+    }
+    wrap.innerHTML = all.map(name => {
+      const cat = state.categories.find(c => c.name === name);
+      const color = cat ? cat.color : '#8b5cf6';
+      const on = up.selected.includes(name);
+      const style = on ? `style="color:${color};border-color:${color};background:${hexA(color, 0.18)}"` : '';
+      return `<button type="button" class="chip-toggle ${on ? 'on' : ''}" data-name="${escapeHtml(name)}" ${style}>
+        <span class="dot" style="background:${color}"></span>${escapeHtml(name)}
+      </button>`;
+    }).join('');
+  }
+
+  function renderUploadPreviews(kind) {
+    const wrap = kind === 'problem' ? $('#uPrevProblem') : $('#uPrevSolution');
+    wrap.innerHTML = '';
+    up[kind].forEach((it, idx) => {
+      const div = document.createElement('div');
+      div.className = 'preview';
+      div.innerHTML = `<img alt=""><button type="button" class="rm" data-kind="${kind}" data-idx="${idx}" title="移除">✕</button>`;
+      div.querySelector('img').src = it.url;
+      wrap.appendChild(div);
+    });
+  }
+
+  function addUpFiles(kind, files) {
+    let n = 0;
+    for (const file of files) {
+      if (!file.type || !file.type.startsWith('image/')) continue;
+      up[kind].push({ file, url: URL.createObjectURL(file) });
+      n++;
+    }
+    if (n) {
+      renderUploadPreviews(kind);
+      toast('已添加 ' + n + ' 张图片');
+    } else {
+      toast('请选择图片');
+    }
+  }
+
+  function setupUpDropzone(zoneId, inputId, kind) {
+    const zone = document.getElementById(zoneId);
+    const input = document.getElementById(inputId);
+    zone.addEventListener('click', () => input.click());
+    zone.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
+    });
+    input.addEventListener('change', () => {
+      if (input.files && input.files.length) addUpFiles(kind, Array.from(input.files));
+      input.value = '';
+    });
+  }
+
+  function addNewCatUpload() {
+    const inp = $('#uNewCat');
+    const name = inp.value.trim();
+    if (!name) return;
+    if (!state.categories.some(c => c.name === name) && !up.newCats.includes(name)) {
+      up.newCats.push(name);
+    }
+    if (!up.selected.includes(name)) up.selected.push(name);
+    inp.value = '';
+    renderUploadCats();
+  }
+
+  function openUploadModal() {
+    if (!state.token) {
+      toast('请先点右上角 ⚙ 填入上传 Token');
+      openSettingsModal();
+      return;
+    }
+    resetUpload();
+    $('#uTitle').value = '';
+    $('#uSolText').value = '';
+    $('#uNewCat').value = '';
+    setUploadStatus('');
+    $('#uGhLink').href = 'https://github.com/' + state.repo + '/issues/new';
+    renderUploadCats();
+    renderUploadPreviews('problem');
+    renderUploadPreviews('solution');
+    openOverlay('uploadModal');
+    setTimeout(() => $('#uTitle').focus(), 60);
+  }
+
+  async function submitUpload() {
+    if (up.busy) return;
+    const title = $('#uTitle').value.trim();
+    if (!title) { toast('请填写题目标题'); $('#uTitle').focus(); return; }
+    if (!up.problem.length) { toast('请至少选择一张题目图片'); return; }
+    const solText = $('#uSolText').value.trim();
+
+    const btn = $('#btnSubmitUpload');
+    up.busy = true;
+    btn.disabled = true;
+    btn.textContent = '发布中…';
+
+    try {
+      // 1. 新建类别
+      for (let i = 0; i < up.newCats.length; i++) {
+        setUploadStatus('创建类别 ' + (i + 1) + '/' + up.newCats.length + '：' + up.newCats[i]);
+        await ensureLabel(up.newCats[i]);
+      }
+      // 2. 题目图片
+      const probUrls = [];
+      for (let i = 0; i < up.problem.length; i++) {
+        setUploadStatus('处理题目图片 ' + (i + 1) + '/' + up.problem.length + '…');
+        const blob = await compressImage(up.problem[i].file);
+        setUploadStatus('上传题目图片 ' + (i + 1) + '/' + up.problem.length + '…');
+        probUrls.push(await uploadImageBlob(blob));
+      }
+      // 3. 解答图片
+      const solUrls = [];
+      for (let i = 0; i < up.solution.length; i++) {
+        setUploadStatus('处理解答图片 ' + (i + 1) + '/' + up.solution.length + '…');
+        const blob = await compressImage(up.solution[i].file);
+        setUploadStatus('上传解答图片 ' + (i + 1) + '/' + up.solution.length + '…');
+        solUrls.push(await uploadImageBlob(blob));
+      }
+      // 4. 拼 Markdown
+      let body = probUrls.map(u => '![题目](' + u + ')').join('\n\n');
+      const solParts = [];
+      for (const u of solUrls) solParts.push('![](' + u + ')');
+      if (solText) solParts.push(solText);
+      if (solParts.length) body += '\n\n---解答---\n\n' + solParts.join('\n\n');
+      const labels = [...up.selected];
+
+      setUploadStatus('创建题目…');
+      await ghApi('/repos/' + state.repo + '/issues', {
+        method: 'POST',
+        body: { title, body, labels }
+      });
+
+      closeModal($('#uploadModal'));
+      toast('发布成功！约 1 分钟后图片和题目会全部显示出来');
+      load(true);
+    } catch (err) {
+      console.error(err);
+      let msg = err && err.message ? err.message : '未知错误';
+      if (err && err.status === 401) msg = 'Token 无效或已过期，请到设置里重新填写';
+      else if (err && err.status === 403) msg = '没有权限或触发限流：' + msg;
+      else if (err && err.status === 404) msg = '仓库不存在，或 Token 没有这个仓库的权限';
+      setUploadStatus('发布失败：' + msg, true);
+      toast('发布失败：' + msg);
+      up.busy = false;
+      btn.disabled = false;
+      btn.textContent = '发布';
+    }
+  }
+
+  /* ---------- 设置（Token） ---------- */
+  function updateAuthUI() {
+    const btn = $('#btnUpload');
+    if (btn) btn.hidden = !state.token;
+    const gear = $('#btnSettings');
+    if (gear) gear.style.color = state.token ? '#9db1ff' : '';
+  }
+
+  function openSettingsModal() {
+    $('#tokenInput').value = state.token || '';
+    const st = $('#sStatus');
+    st.textContent = state.token ? '当前已保存 Token ✓' : '';
+    st.classList.remove('err');
+    openOverlay('settingsModal');
+    setTimeout(() => $('#tokenInput').focus(), 60);
+  }
+
+  async function saveToken() {
+    const val = $('#tokenInput').value.trim();
+    const st = $('#sStatus');
+    st.classList.remove('err');
+    if (!val) { toast('请粘贴 Token'); return; }
+    st.textContent = '正在验证…';
+    try {
+      const user = await ghApiWith(val, '/user');
+      let repoOk = true;
+      try { await ghApiWith(val, '/repos/' + state.repo); } catch (e) { repoOk = false; }
+      state.token = val;
+      try { localStorage.setItem('mathbank-gh-token', val); } catch (e) {}
+      updateAuthUI();
+      renderAll();
+      st.textContent = '已连接 @' + user.login + (repoOk ? '，可以上传了 ✓' : '，但访问不到仓库 ' + state.repo + '（Token 可能缺少 repo 权限）');
+      st.classList.toggle('err', !repoOk);
+      toast(repoOk ? '设置成功，可以上传题目了' : 'Token 可用但没有仓库权限');
+    } catch (e) {
+      st.classList.add('err');
+      st.textContent = '验证失败：' + (e.status === 401 ? 'Token 无效，请检查是否复制完整' : e.message);
+    }
+  }
+
+  /* ---------- 加载数据 ---------- */
+  const cacheKey = () => 'mathbank-gh:' + state.repo;
+  function readCache() {
+    try {
+      const raw = localStorage.getItem(cacheKey());
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      if (!o || !Array.isArray(o.issues)) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function writeCache(issues) {
+    try { localStorage.setItem(cacheKey(), JSON.stringify({ t: Date.now(), issues })); } catch (e) {}
+  }
+
+  async function fetchIssues(useAuth) {
+    const parts = state.repo.split('/');
+    const base = 'https://api.github.com/repos/' + encodeURIComponent(parts[0]) + '/' + encodeURIComponent(parts[1]);
+    const headers = { 'Accept': 'application/vnd.github+json' };
+    if (useAuth && state.token) headers['Authorization'] = 'Bearer ' + state.token;
+
+    let all = [];
+    let page = 1;
+    while (page <= 10) {
+      const res = await fetch(base + '/issues?state=open&per_page=100&page=' + page, {
+        headers,
+        cache: 'no-store'
+      });
+      if (res.status === 401 && useAuth && state.token) return fetchIssues(false);
+      if (res.status === 404) { const e = new Error('norepo'); e.kind = 'norepo'; throw e; }
+      if (res.status === 403 || res.status === 429) { const e = new Error('rate'); e.kind = 'rate'; throw e; }
+      if (!res.ok) { const e = new Error('HTTP ' + res.status); e.kind = 'http'; throw e; }
+      const arr = await res.json();
+      if (!Array.isArray(arr)) break;
+      all = all.concat(arr);
+      if (arr.length < 100) break;
+      page++;
+    }
+    return all;
+  }
+
+  function showLoading() {
+    $('#toolbar').innerHTML = '<h1>正在加载题目…</h1>';
+    $('#grid').innerHTML = '';
+    $('#empty').hidden = true;
+    $('#loadError').hidden = true;
+  }
+
+  function showFatal(kind, message) {
+    $('#toolbar').innerHTML = '<h1>数学题库</h1>';
+    $('#grid').innerHTML = '';
+    $('#empty').hidden = true;
+    $('#repoForm').hidden = true;
+    const t = $('#errTitle'), d = $('#errDesc'), ic = $('#errIcon');
+
+    if (kind === 'norepo') {
+      ic.textContent = '📦';
+      t.textContent = '没有找到题库仓库';
+      d.innerHTML = '当前地址对应的仓库 <b>' + escapeHtml(state.repo || '') + '</b> 不存在或不是公开仓库。<br>' +
+        '请确认：① 仓库是 Public；② 已经上传了 index.html；③ 已经开启 GitHub Pages。<br>' +
+        '也可以在下面换一个“用户名/仓库名”试试：';
+      $('#repoForm').hidden = false;
+      $('#repoInput').value = state.repo || '';
+    } else if (kind === 'setup') {
+      ic.textContent = '🧭';
+      t.textContent = '请输入你的 GitHub 仓库';
+      d.innerHTML = '把这个页面部署到 GitHub Pages 后会自动识别仓库；<br>现在是在本地打开，所以请填写“用户名/仓库名”来预览：';
+      $('#repoForm').hidden = false;
+      $('#repoInput').value = '';
+    } else if (kind === 'rate') {
+      ic.textContent = '⏳';
+      t.textContent = 'GitHub 暂时限制了访问频率';
+      d.innerHTML = '免费接口每小时有限额，过几分钟再点右上角「刷新」即可。';
+    } else {
+      ic.textContent = '📡';
+      t.textContent = '加载失败';
+      d.innerHTML = escapeHtml(message || '请检查网络后点右上角「刷新」重试。');
+    }
+    $('#loadError').hidden = false;
+  }
+
+  async function load(force) {
+    if (!state.repo) { showFatal('setup'); return; }
+
+    const cached = force ? null : readCache();
+    if (cached) {
+      applyIssues(cached.issues);
+      state.stale = false;
+      renderAll();
+    } else {
+      showLoading();
+    }
+
+    try {
+      const issues = await fetchIssues(true);
+      writeCache(issues);
+      state.stale = false;
+      applyIssues(issues);
+      $('#loadError').hidden = true;
+      renderAll();
+      checkHash();
+    } catch (err) {
+      console.warn('加载失败：', err);
+      if (cached) {
+        state.stale = true;
+        renderAll();
+      } else if (err && err.kind === 'norepo') {
+        showFatal('norepo');
+      } else if (err && err.kind === 'rate') {
+        showFatal('rate');
+      } else {
+        showFatal('net', '加载失败：' + (err && err.message ? err.message : '网络错误'));
+      }
+    }
+  }
+
+  function checkHash() {
+    if (!location.hash.startsWith('#p=')) return;
+    const id = decodeURIComponent(location.hash.slice(3));
+    if (state.problems.some(p => String(p.id) === String(id))) openDetail(id, true);
+  }
+
+  /* ---------- 事件 ---------- */
+  function bindEvents() {
+    $('#search').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderMain();
+    });
+    $('#sidebar').addEventListener('click', e => {
+      const btn = e.target.closest('.side-item');
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      renderAll();
+    });
+    $('#grid').addEventListener('click', e => {
+      const card = e.target.closest('.card');
+      if (card) openDetail(card.dataset.id, false);
+    });
+    $('#btnRefresh').addEventListener('click', () => load(true));
+    $('#btnUpload').addEventListener('click', openUploadModal);
+    $('#btnSettings').addEventListener('click', openSettingsModal);
+
+    // 设置弹窗
+    $('#btnSaveToken').addEventListener('click', saveToken);
+    $('#btnClearToken').addEventListener('click', () => {
+      state.token = '';
+      try { localStorage.removeItem('mathbank-gh-token'); } catch (e) {}
+      $('#tokenInput').value = '';
+      const st = $('#sStatus');
+      st.textContent = '已清除 Token';
+      st.classList.remove('err');
+      updateAuthUI();
+      renderAll();
+      toast('已清除 Token');
+    });
+
+    // 上传弹窗
+    setupUpDropzone('uDropProblem', 'uFileProblem', 'problem');
+    setupUpDropzone('uDropSolution', 'uFileSolution', 'solution');
+    ['uPrevProblem', 'uPrevSolution'].forEach(id => {
+      $('#' + id).addEventListener('click', e => {
+        const rm = e.target.closest('.rm');
+        if (!rm) return;
+        const kind = rm.dataset.kind;
+        const idx = Number(rm.dataset.idx);
+        const it = up[kind][idx];
+        if (!it) return;
+        if (it.url) URL.revokeObjectURL(it.url);
+        up[kind].splice(idx, 1);
+        renderUploadPreviews(kind);
+      });
+    });
+    $('#uCats').addEventListener('click', e => {
+      const btn = e.target.closest('.chip-toggle');
+      if (!btn) return;
+      const name = btn.dataset.name;
+      if (up.selected.includes(name)) {
+        up.selected = up.selected.filter(x => x !== name);
+      } else {
+        up.selected.push(name);
+      }
+      renderUploadCats();
+    });
+    $('#uAddCat').addEventListener('click', addNewCatUpload);
+    $('#uNewCat').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); addNewCatUpload(); }
+    });
+    $('#btnSubmitUpload').addEventListener('click', submitUpload);
+
+    // 其它
+    $('#repoForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const v = $('#repoInput').value.trim();
+      if (!/^[\w.-]+\/[\w.-]+$/.test(v)) { alert('格式应为：用户名/仓库名'); return; }
+      location.href = location.pathname + '?repo=' + encodeURIComponent(v);
+    });
+
+    $$('.overlay').forEach(ov => {
+      ov.addEventListener('mousedown', e => { if (e.target === ov) closeModal(ov); });
+      ov.addEventListener('click', e => {
+        if (e.target.closest('[data-close]')) closeModal(ov);
+      });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const open = $$('.overlay').filter(o => !o.hidden);
+      if (open.length) closeModal(open[open.length - 1]);
+    });
+    window.addEventListener('hashchange', () => {
+      if (location.hash.startsWith('#p=')) checkHash();
+      else if (!$('#detailModal').hidden) closeModal($('#detailModal'));
+    });
+  }
+
+  /* ---------- 启动 ---------- */
+  bindEvents();
+  state.repo = detectRepo();
+  updateAuthUI();
+  if (!state.repo) showFatal('setup');
+  else load(false);
+})();
+</script>
+</body>
+</html>
